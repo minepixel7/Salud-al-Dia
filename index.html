@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salud al Día</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">+</span>
+        <div>
+          <h1 class="brand-title">Salud al Día</h1>
+          <p class="brand-subtitle">Planificación, reservas y asistencia guiada</p>
+        </div>
+      </div>
+
+      <nav class="top-nav" aria-label="Perfiles y vistas principales">
+        <button type="button" class="nav-tab is-active" data-view="establecimientos" aria-pressed="true">
+          <span class="tab-role">Perfil 1 · Planificación</span>
+          <span class="tab-label">Establecimientos médicos</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="reservas" aria-pressed="false">
+          <span class="tab-role">Perfil 2 · Control del sistema</span>
+          <span class="tab-label">Reservas y disponibilidad</span>
+        </button>
+        <button type="button" class="nav-tab" id="nav-asistente-btn" data-action="abrir-bot">
+          <span class="tab-role">Perfil 3 · Ayuda directa</span>
+          <span class="tab-label">Asistente virtual</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- VISTA 1: ESTABLECIMIENTOS MÉDICOS Y SUS DETALLES -->
+    <section id="view-establecimientos" class="view-section is-active" aria-labelledby="titulo-establecimientos">
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-establecimientos">Establecimientos médicos y detalles</h2>
+          <p class="section-help">Compara horarios, tiempos de espera y cobertura para planificar tu visita con anticipación.</p>
+        </div>
+        <div class="status-pill" id="estado-filtro-centros" role="status" aria-live="polite">
+          Mostrando 4 establecimientos
+        </div>
+      </div>
+
+      <div class="filter-bar" role="region" aria-label="Filtros de establecimientos">
+        <div class="field-group">
+          <label for="busqueda-centro">Buscar centro o especialidad</label>
+          <input type="search" id="busqueda-centro" placeholder="Ej. Cardiología, Miraflores, San Juan...">
+        </div>
+        <div class="field-group">
+          <label for="filtro-tipo">Tipo de establecimiento</label>
+          <select id="filtro-tipo">
+            <option value="todos">Todos los tipos</option>
+            <option value="Clínica">Clínica</option>
+            <option value="Hospital">Hospital</option>
+            <option value="Centro Médico">Centro Médico</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="filtro-disponibilidad">Disponibilidad</label>
+          <select id="filtro-disponibilidad">
+            <option value="todos">Cualquier disponibilidad</option>
+            <option value="Alta">Alta disponibilidad hoy</option>
+            <option value="Media">Disponibilidad media</option>
+          </select>
+        </div>
+        <div class="field-actions">
+          <button type="button" class="btn btn-secondary" id="btn-limpiar-filtros">Limpiar filtros</button>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="centers-list" id="lista-establecimientos" role="list" aria-label="Lista de establecimientos médicos"></div>
+
+        <aside class="detail-panel" id="panel-detalle-centro" aria-live="polite" aria-label="Detalle del establecimiento seleccionado">
+          <!-- Renderizado dinámico -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- VISTA 2: RESERVAS Y DISPONIBILIDAD -->
+    <section id="view-reservas" class="view-section" aria-labelledby="titulo-reservas" hidden>
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-reservas">Reservas y disponibilidad en tiempo real</h2>
+          <p class="section-help">Verifica cupos confirmados antes de agendar y administra o cancela tus citas sin pasos ocultos.</p>
+        </div>
+        <div class="status-pill" id="estado-sistema-reservas" role="status" aria-live="polite">
+          Sistema sincronizado · Cupos verificados
+        </div>
+      </div>
+
+      <div class="booking-layout">
+        <div class="card-surface">
+          <h3>1. Consulta disponibilidad por centro y fecha</h3>
+          <div class="booking-controls">
+            <div class="field-group">
+              <label for="reserva-centro">Establecimiento médico</label>
+              <select id="reserva-centro"></select>
+            </div>
+            <div class="field-group">
+              <label for="reserva-especialidad">Especialidad</label>
+              <select id="reserva-especialidad"></select>
+            </div>
+            <div class="field-group">
+              <label for="reserva-fecha">Fecha de atención</label>
+              <input type="date" id="reserva-fecha">
+            </div>
+          </div>
+
+          <div class="slots-block">
+            <div class="slots-header">
+              <h4>Horarios disponibles</h4>
+              <span class="legend">
+                <span class="dot dot-available"></span> Disponible
+                <span class="dot dot-full"></span> Ocupado
+              </span>
+            </div>
+            <div id="grid-horarios" class="slots-grid" role="group" aria-label="Selección de horario disponible"></div>
+          </div>
+
+          <form id="form-reserva" class="booking-form" novalidate>
+            <h3>2. Confirma los datos de tu reserva</h3>
+            <div class="form-row">
+              <div class="field-group">
+                <label for="paciente-nombre">Nombre completo del paciente</label>
+                <input type="text" id="paciente-nombre" required placeholder="Ej. Ana Torres">
+              </div>
+              <div class="field-group">
+                <label for="paciente-dni">Documento de identidad (DNI)</label>
+                <input type="text" id="paciente-dni" inputmode="numeric" maxlength="12" required placeholder="Ej. 45891234">
+              </div>
+            </div>
+            <div class="selected-summary" id="resumen-seleccion">
+              Selecciona un horario disponible para habilitar la reserva.
+            </div>
+            <div id="mensaje-reserva" class="feedback-box" role="alert" aria-live="assertive" hidden></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-confirmar-reserva">Confirmar reserva</button>
+              <button type="button" class="btn btn-secondary" id="btn-reintentar-sync">Verificar disponibilidad nuevamente</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="card-surface" aria-labelledby="titulo-mis-reservas">
+          <div class="panel-title-row">
+            <h3 id="titulo-mis-reservas">Mis reservas activas</h3>
+            <span class="count-badge" id="contador-reservas">1</span>
+          </div>
+          <p class="muted-note">Puedes reprogramar o cancelar una reserva con confirmación inmediata.</p>
+          <div id="lista-reservas" class="reservations-list"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- PERFIL 3: CHATBOT FLOTANTE EN ESQUINA INFERIOR -->
+  <div class="chatbot-widget" id="chatbot-widget">
+    <section
+      id="chatbot-panel"
+      class="chatbot-panel"
+      role="dialog"
+      aria-label="Asistente guiado Salud al Día"
+      aria-modal="false"
+      hidden
+    >
+      <header class="chatbot-header">
+        <div>
+          <strong>Asistente Salud al Día</strong>
+          <span class="chatbot-tag">Simulación IA · Guía paso a paso</span>
+        </div>
+        <button type="button" class="chatbot-close" id="btn-cerrar-bot" aria-label="Minimizar asistente">
+          ✕
+        </button>
+      </header>
+
+      <div class="chatbot-messages" id="chatbot-messages" role="log" aria-live="polite"></div>
+
+      <div class="chatbot-quick-actions" aria-label="Opciones rápidas de ayuda">
+        <button type="button" class="chip-btn" data-prompt="Quiero sacar una cita paso a paso">Sacar una cita</button>
+        <button type="button" class="chip-btn" data-prompt="Llévame a ver establecimientos">Ver centros médicos</button>
+        <button type="button" class="chip-btn" data-prompt="Cómo cancelo o reviso mi reserva">Revisar mi reserva</button>
+      </div>
+
+      <form id="chatbot-form" class="chatbot-input-row">
+        <label for="chatbot-input" class="sr-only">Escribe tu consulta</label>
+        <input type="text" id="chatbot-input" placeholder="Escribe qué necesitas hacer..." autocomplete="off">
+        <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+      </form>
+    </section>
+
+    <button
+      type="button"
+      id="chatbot-bubble"
+      class="chatbot-bubble"
+      aria-expanded="false"
+      aria-controls="chatbot-panel"
+      aria-label="Abrir asistente de ayuda"
+    >
+      <span class="bubble-icon" aria-hidden="true">💬</span>
+      <span class="bubble-text">¿Necesitas ayuda?</span>
+    </button>
+  </div>
+
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
